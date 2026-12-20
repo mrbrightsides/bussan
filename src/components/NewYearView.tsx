@@ -23,6 +23,7 @@ import {
   Package,
   Wallet,
   X,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   NewYearRsvp,
@@ -160,6 +161,13 @@ export const NewYearView: React.FC<NewYearViewProps> = ({
   const [manualCopyModal, setManualCopyModal] = useState<{ title: string; text: string } | null>(
     null
   );
+  const [proofPreview, setProofPreview] = useState<{
+    name: string;
+    blockHouse: string;
+    imageUrl: string;
+    amountLabel: string;
+    date: string;
+  } | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setCountdown(computeCountdown()), 1000);
@@ -279,7 +287,14 @@ Yuk kumpul santai bareng di malam pergantian tahun untuk mempererat silaturahmi 
 a.n. *${NEW_YEAR_EVENT_INFO.accountHolder}*
 atau antar langsung ke *${NEW_YEAR_EVENT_INFO.cashDropLocation}*.
 
-Yang berkenan hadir atau mau info bawaan potluck, boleh isi konfirmasi di portal warga ya. Terima kasih 🙏`;
+📲 *Pantau Progres & Konfirmasi di Portal Warga:*
+${NEW_YEAR_EVENT_INFO.portalUrl}
+Buka menu *Tahun Baru 2027* untuk:
+• Isi *Konfirmasi Hadir / Potluck*
+• Lihat *progres kas & belanja* secara langsung
+• *Unggah bukti transfer* jika sudah berdonasi
+
+Terima kasih atas kebersamaan dan partisipasi keluarga besar Green Bussan Village 🙏✨`;
 
   const reportWaText = `📊 *LAPORAN KAS — ${NEW_YEAR_EVENT_INFO.title.toUpperCase()}*
 📍 ${NEW_YEAR_EVENT_INFO.location}
@@ -324,6 +339,9 @@ ${
 
 4️⃣ *SALDO SAAT INI*
 *${formatRupiah(stats.balance)}*
+
+📲 Pantau update & unggah bukti transfer di:
+${NEW_YEAR_EVENT_INFO.portalUrl} *(menu Tahun Baru 2027)*
 
 Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Village 🙏✨`;
 
@@ -1137,6 +1155,7 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
                     <th className="px-4 py-3 font-bold">Blok</th>
                     <th className="px-4 py-3 font-bold">Metode</th>
                     <th className="px-4 py-3 font-bold">Tanggal</th>
+                    <th className="px-4 py-3 font-bold text-center">Bukti</th>
                     <th className="px-4 py-3 font-bold text-right">Nominal / Barang</th>
                     <th className="px-4 py-3 font-bold text-center">Aksi</th>
                   </tr>
@@ -1165,6 +1184,30 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-600">{d.date}</td>
+                      <td className="px-4 py-3 text-center">
+                        {d.proofImageUrl ? (
+                          <button
+                            onClick={() =>
+                              setProofPreview({
+                                name: d.name,
+                                blockHouse: d.blockHouse,
+                                imageUrl: d.proofImageUrl!,
+                                amountLabel:
+                                  d.type === 'Uang'
+                                    ? formatRupiah(d.amount)
+                                    : d.itemDescription || 'Barang / Konsumsi',
+                                date: d.date,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] transition-colors"
+                          >
+                            <ImageIcon className="w-3 h-3" />
+                            Lihat
+                          </button>
+                        ) : (
+                          <span className="text-slate-300 text-[11px]">—</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-right font-extrabold text-emerald-700">
                         {d.type === 'Uang' ? (
                           formatRupiah(d.amount)
@@ -1534,6 +1577,50 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
                   Tutup
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {proofPreview && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm"
+          onClick={() => setProofPreview(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-amber-500/30">
+              <div>
+                <h3 className="font-extrabold text-sm">
+                  Bukti Donasi — {proofPreview.name} ({proofPreview.blockHouse})
+                </h3>
+                <p className="text-[11px] text-amber-300 font-semibold">
+                  {proofPreview.amountLabel} • {proofPreview.date}
+                </p>
+              </div>
+              <button
+                onClick={() => setProofPreview(null)}
+                className="text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 bg-slate-100 flex items-center justify-center max-h-[70vh] overflow-auto">
+              <img
+                src={proofPreview.imageUrl}
+                alt={`Bukti ${proofPreview.name}`}
+                className="max-h-[64vh] w-auto rounded-xl shadow-md object-contain"
+              />
+            </div>
+            <div className="p-3 bg-white border-t border-slate-200 flex justify-end">
+              <button
+                onClick={() => setProofPreview(null)}
+                className="px-4 py-2 rounded-xl bg-slate-900 text-amber-300 text-xs font-bold"
+              >
+                Tutup
+              </button>
             </div>
           </div>
         </div>

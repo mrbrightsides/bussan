@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Users, HeartHandshake, Receipt, CalendarClock, Copy, Check } from 'lucide-react';
+import {
+  X,
+  Users,
+  HeartHandshake,
+  Receipt,
+  CalendarClock,
+  Copy,
+  Check,
+  Upload,
+  Trash2,
+  Image as ImageIcon,
+} from 'lucide-react';
 import {
   NewYearRsvp,
   NewYearRsvpStatus,
@@ -13,7 +24,7 @@ import {
   NewYearSchedulePhase,
 } from '../types';
 import { NEW_YEAR_EVENT_INFO } from '../data/initialData';
-import { copyTextToClipboard } from '../utils/mediaUtils';
+import { copyTextToClipboard, compressImageFile } from '../utils/mediaUtils';
 
 function todayIndonesian(): string {
   return new Date().toLocaleDateString('id-ID', {
@@ -304,6 +315,9 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
   );
   const [date, setDate] = useState(todayIndonesian());
   const [notes, setNotes] = useState('');
+  const [proofImageUrl, setProofImageUrl] = useState('');
+  const [isUploadingProof, setIsUploadingProof] = useState(false);
+  const [proofError, setProofError] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -317,6 +331,7 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
         setPaymentMethod(itemToEdit.paymentMethod);
         setDate(itemToEdit.date);
         setNotes(itemToEdit.notes || '');
+        setProofImageUrl(itemToEdit.proofImageUrl || '');
       } else {
         setName('');
         setBlockHouse('');
@@ -326,7 +341,10 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
         setPaymentMethod('Transfer Bank Mandiri');
         setDate(todayIndonesian());
         setNotes('');
+        setProofImageUrl('');
       }
+      setProofError('');
+      setIsUploadingProof(false);
       setCopied(false);
     }
   }, [isOpen, itemToEdit]);
@@ -338,6 +356,26 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleProofFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setProofError('Mohon pilih file gambar (JPG/PNG/WebP).');
+      return;
+    }
+    setProofError('');
+    setIsUploadingProof(true);
+    try {
+      const compressed = await compressImageFile(file, 720, 0.62);
+      setProofImageUrl(compressed);
+    } catch {
+      setProofError('Gagal memproses gambar. Coba pilih foto lain.');
+    } finally {
+      setIsUploadingProof(false);
+      e.target.value = '';
     }
   };
 
@@ -358,6 +396,7 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
       paymentMethod: type === 'Barang / Konsumsi' ? 'Barang Langsung' : paymentMethod,
       date: date.trim() || todayIndonesian(),
       notes: notes.trim(),
+      proofImageUrl: proofImageUrl || undefined,
     });
     onClose();
   };
@@ -531,6 +570,63 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
             </div>
           </div>
 
+          {/* Bukti Transfer / Serah Terima (Opsional) */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold text-slate-700">
+              {type === 'Uang'
+                ? 'Unggah Bukti Transfer / Struk (Opsional)'
+                : 'Foto Barang / Serah Terima (Opsional)'}
+            </label>
+
+            {proofImageUrl ? (
+              <div className="relative rounded-2xl border border-emerald-200 bg-emerald-50/50 p-2 flex items-center gap-3">
+                <img
+                  src={proofImageUrl}
+                  alt="Preview bukti"
+                  className="w-16 h-16 rounded-xl object-cover border border-white shadow-sm shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-bold text-emerald-800 flex items-center gap-1">
+                    <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                    Foto bukti siap disimpan
+                  </div>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    Otomatis dikompres agar ringan di server.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setProofImageUrl('')}
+                  className="p-2 rounded-xl text-rose-600 hover:bg-rose-100 transition-colors shrink-0"
+                  title="Hapus foto bukti"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-amber-50/50 hover:border-amber-400 cursor-pointer transition-all text-center">
+                <Upload className="w-5 h-5 text-slate-500" />
+                <span className="text-xs font-bold text-slate-700">
+                  {isUploadingProof
+                    ? 'Memproses foto...'
+                    : 'Klik untuk pilih foto bukti transfer'}
+                </span>
+                <span className="text-[10px] text-slate-500">
+                  Format JPG / PNG / WebP • Otomatis diperkecil
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProofFileChange}
+                  disabled={isUploadingProof}
+                  className="hidden"
+                />
+              </label>
+            )}
+
+            {proofError && <p className="text-xs text-rose-600 font-semibold">{proofError}</p>}
+          </div>
+
           <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"
@@ -541,7 +637,8 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-md transition-all"
+              disabled={isUploadingProof}
+              className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 disabled:opacity-60 shadow-md transition-all"
             >
               {itemToEdit ? 'Simpan Perubahan' : 'Simpan Donasi'}
             </button>

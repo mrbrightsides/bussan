@@ -1686,6 +1686,7 @@ export const NEW_YEAR_EVENT_INFO = {
   accountNumber: '1130017185574',
   accountHolder: 'Akhmad Khudri',
   cashDropLocation: 'Blok D3 (Akhmad Khudri)',
+  portalUrl: 'https://bussan.elpeef.com/',
 };
 
 export const initialNewYearSchedule = [

@@ -391,6 +391,7 @@ export interface NewYearDonor {
   paymentMethod: 'Transfer Bank Mandiri' | 'Tunai (Antar ke D3)' | 'Barang Langsung';
   date: string;
   notes?: string;
+  proofImageUrl?: string;
 }
 
 export type NewYearExpenseCategory =
