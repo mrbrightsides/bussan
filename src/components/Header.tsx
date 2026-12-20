@@ -54,18 +54,18 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto justify-end">
             <button
               onClick={onOpenEmergency}
-              className="px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 focus:outline-none"
+              className="px-2.5 sm:px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white rounded-xl text-[11px] sm:text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap focus:outline-none"
               title="Kontak Darurat Satpam & Pengurus"
             >
-              <PhoneCall className="w-3.5 h-3.5" />
+              <PhoneCall className="w-3.5 h-3.5 shrink-0" />
               <span>Darurat / Satpam</span>
             </button>
 
             <button
               onClick={onOpenPost}
-              className="px-3.5 py-2 bg-emerald-400 hover:bg-emerald-300 text-emerald-950 rounded-xl text-xs font-extrabold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-1.5 border border-emerald-300 focus:outline-none"
+              className="px-3 sm:px-3.5 py-2 bg-emerald-400 hover:bg-emerald-300 text-emerald-950 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-1.5 border border-emerald-300 whitespace-nowrap focus:outline-none"
             >
-              <Plus className="w-4 h-4 stroke-[3]" />
+              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3] shrink-0" />
               <span>Kabar Warga</span>
             </button>
           </div>

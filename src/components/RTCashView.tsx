@@ -54,7 +54,7 @@ import {
   PERIOD_5_START_DATE,
   PERIOD_5_END_DATE,
 } from '../data/initialData';
-import { formatRupiah } from '../utils/mediaUtils';
+import { formatRupiah, copyTextToClipboard } from '../utils/mediaUtils';
 
 export type RTCashPeriod = 'period5' | 'period4' | 'period3' | 'period2' | 'period1' | 'all';
 
@@ -1013,11 +1013,13 @@ _Pengurus Green Bussan Village_`,
   };
 
   // Copy Narrative Text for WhatsApp
-  const handleCopyNarrative = () => {
+  const handleCopyNarrative = async () => {
     const data = getNarrativeData();
-    navigator.clipboard.writeText(data.textWa);
-    setCopiedNarrative(true);
-    setTimeout(() => setCopiedNarrative(false), 2500);
+    const ok = await copyTextToClipboard(data.textWa);
+    if (ok) {
+      setCopiedNarrative(true);
+      setTimeout(() => setCopiedNarrative(false), 2500);
+    }
   };
 
   // Print Narrative Report

@@ -166,3 +166,55 @@ export function formatRupiah(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/**
+ * Copies text to clipboard safely across HTTPS, iframes, and restrictive Permissions-Policy headers.
+ * Falls back to a temporary textarea + document.execCommand('copy') when navigator.clipboard is blocked.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  // 1. Try modern async Clipboard API if available
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Blocked by Permissions-Policy / iframe sandbox — fall through to legacy fallback
+    }
+  }
+
+  // 2. Fallback: hidden textarea + execCommand('copy')
+  if (typeof document !== 'undefined') {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+
+      const selection = document.getSelection();
+      const previousRange =
+        selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      if (previousRange && selection) {
+        selection.removeAllRanges();
+        selection.addRange(previousRange);
+      }
+
+      return Boolean(copied);
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}

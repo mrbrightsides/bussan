@@ -21,11 +21,11 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onChangeTab }) 
     { id: 'feed', label: 'Kabar', icon: Megaphone },
     { id: 'gallery', label: 'Galeri', icon: ImageIcon },
     { id: 'events', label: 'Agenda', icon: Calendar },
-    { id: 'emergency', label: 'Darurat', icon: PhoneCall },
+    { id: 'emergency', label: 'Siaga', icon: PhoneCall },
     { id: 'market', label: 'Lapak', icon: ShoppingBag },
     { id: 'rtCash', label: 'Kas', icon: Wallet },
     { id: 'newYear', label: '2027', icon: Sparkles },
-    { id: 'archive', label: 'HUT RI', icon: Flag },
+    { id: 'archive', label: '17an', icon: Flag },
   ];
 
   return (

@@ -16,7 +16,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { MarketplaceItem } from '../types';
-import { createWhatsAppLink } from '../utils/mediaUtils';
+import { createWhatsAppLink, copyTextToClipboard } from '../utils/mediaUtils';
 
 interface MarketplaceDetailModalProps {
   item: MarketplaceItem | null;
@@ -65,11 +65,13 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
   };
 
-  const handleCopyLink = () => {
+  const handleCopyLink = async () => {
     const shareText = `*LAPAK WARGA GREEN BUSSAN*\n\n*${item.title}* (${item.price})\nPenjual: ${item.sellerName} - ${item.sellerHouse}\nKontak WA: https://wa.me/${item.whatsapp.replace(/[^0-9]/g, '')}\n\n${item.description}`;
-    navigator.clipboard.writeText(shareText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const ok = await copyTextToClipboard(shareText);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   return (

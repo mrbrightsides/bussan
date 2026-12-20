@@ -13,6 +13,7 @@ import {
   NewYearSchedulePhase,
 } from '../types';
 import { NEW_YEAR_EVENT_INFO } from '../data/initialData';
+import { copyTextToClipboard } from '../utils/mediaUtils';
 
 function todayIndonesian(): string {
   return new Date().toLocaleDateString('id-ID', {
@@ -332,10 +333,12 @@ export const NewYearDonorModal: React.FC<DonorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleCopyRek = () => {
-    navigator.clipboard?.writeText(NEW_YEAR_EVENT_INFO.accountNumber);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyRek = async () => {
+    const ok = await copyTextToClipboard(NEW_YEAR_EVENT_INFO.accountNumber);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {

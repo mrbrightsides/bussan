@@ -33,6 +33,7 @@ import {
   generateKnockoutBracket,
   updateMatchResult,
 } from '../utils/bracketGenerator';
+import { copyTextToClipboard } from '../utils/mediaUtils';
 
 interface TournamentBracketViewProps {
   competitions: Competition[];
@@ -252,9 +253,12 @@ export const TournamentBracketView: React.FC<TournamentBracketViewProps> = ({
 
     text += `\n_Diperbarui secara real-time melalui Panitia 17an Green Bussan_`;
 
-    navigator.clipboard.writeText(text);
-    setCopiedNotification(true);
-    setTimeout(() => setCopiedNotification(false), 3000);
+    copyTextToClipboard(text).then((ok) => {
+      if (ok) {
+        setCopiedNotification(true);
+        setTimeout(() => setCopiedNotification(false), 3000);
+      }
+    });
   };
 
   // Find Champion info if available

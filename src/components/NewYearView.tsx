@@ -22,6 +22,7 @@ import {
   Info,
   Package,
   Wallet,
+  X,
 } from 'lucide-react';
 import {
   NewYearRsvp,
@@ -33,7 +34,7 @@ import {
   NewYearSchedulePhase,
 } from '../types';
 import { NEW_YEAR_EVENT_INFO } from '../data/initialData';
-import { formatRupiah } from '../utils/mediaUtils';
+import { formatRupiah, copyTextToClipboard } from '../utils/mediaUtils';
 import { AdminConfirmationModal } from './AdminConfirmationModal';
 import {
   NewYearRsvpModal,
@@ -156,19 +157,25 @@ export const NewYearView: React.FC<NewYearViewProps> = ({
     onConfirm: () => {},
   });
 
+  const [manualCopyModal, setManualCopyModal] = useState<{ title: string; text: string } | null>(
+    null
+  );
+
   useEffect(() => {
     const timer = setInterval(() => setCountdown(computeCountdown()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const copyText = (key: string, text: string) => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
+  const copyText = async (key: string, text: string, fallbackTitle = 'Salin Teks Manual') => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 2200);
+    } else {
+      setManualCopyModal({ title: fallbackTitle, text });
     }
-    setCopiedKey(key);
-    setTimeout(() => {
-      setCopiedKey((prev) => (prev === key ? null : prev));
-    }, 2200);
   };
 
   // ==================== AGGREGATED METRICS ====================
@@ -458,7 +465,7 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            onClick={() => copyText('rek', NEW_YEAR_EVENT_INFO.accountNumber)}
+            onClick={() => copyText('rek', NEW_YEAR_EVENT_INFO.accountNumber, 'Salin No. Rekening Mandiri')}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-md transition-all"
           >
             {copiedKey === 'rek' ? (
@@ -542,7 +549,7 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
                 Konfirmasi Hadir / Potluck
               </button>
               <button
-                onClick={() => copyText('invite', invitationWaText)}
+                onClick={() => copyText('invite', invitationWaText, 'Salin Ajakan WhatsApp')}
                 className="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl transition-all flex items-center gap-2"
               >
                 {copiedKey === 'invite' ? (
@@ -561,7 +568,7 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
           </div>
 
           {/* Live Countdown Box */}
-          <div className="bg-slate-950/70 backdrop-blur-md border border-amber-400/30 rounded-2xl p-5 min-w-[260px] sm:min-w-[290px] self-start lg:self-center shadow-xl">
+          <div className="bg-slate-950/70 backdrop-blur-md border border-amber-400/30 rounded-2xl p-4 sm:p-5 w-full sm:w-auto sm:min-w-[290px] self-stretch sm:self-start lg:self-center shadow-xl">
             <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wider text-center mb-3">
               {countdown.label}
             </div>
@@ -1485,6 +1492,52 @@ Terima kasih atas partisipasi dan kebersamaan keluarga besar Green Bussan Villag
         message={deleteDialog.message}
         itemName={deleteDialog.itemName}
       />
+
+      {manualCopyModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+          onClick={() => setManualCopyModal(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-amber-500/30">
+              <div>
+                <h3 className="font-extrabold text-sm">{manualCopyModal.title}</h3>
+                <p className="text-[11px] text-slate-300">
+                  Browser membatasi salin otomatis. Tekan teks lalu pilih Salin / Ctrl+C.
+                </p>
+              </div>
+              <button
+                onClick={() => setManualCopyModal(null)}
+                className="text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-3">
+              <textarea
+                readOnly
+                autoFocus
+                onFocus={(e) => e.currentTarget.select()}
+                onClick={(e) => e.currentTarget.select()}
+                value={manualCopyModal.text}
+                rows={10}
+                className="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-xs text-slate-800 font-sans focus:outline-none focus:ring-2 focus:ring-amber-300"
+              />
+              <div className="flex justify-end">
+                <button
+                  onClick={() => setManualCopyModal(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-amber-300 text-xs font-bold"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
