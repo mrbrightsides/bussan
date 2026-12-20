@@ -7,6 +7,7 @@ import {
   ShoppingBag,
   Wallet,
   Flag,
+  Sparkles,
 } from 'lucide-react';
 
 export type TabType =
@@ -16,6 +17,7 @@ export type TabType =
   | 'emergency'
   | 'market'
   | 'rtCash'
+  | 'newYear'
   | 'archive';
 
 interface TabNavProps {
@@ -32,7 +34,13 @@ interface TabNavProps {
 }
 
 export const TabNav: React.FC<TabNavProps> = ({ activeTab, onChangeTab, counts }) => {
-  const tabs: { id: TabType; label: string; icon: any; badge?: number; specialColor?: boolean }[] = [
+  const tabs: {
+    id: TabType;
+    label: string;
+    icon: any;
+    badge?: number;
+    specialColor?: 'red' | 'newYear';
+  }[] = [
     {
       id: 'feed',
       label: 'Kabar & Pengumuman',
@@ -69,10 +77,16 @@ export const TabNav: React.FC<TabNavProps> = ({ activeTab, onChangeTab, counts }
       icon: Wallet,
     },
     {
+      id: 'newYear',
+      label: 'Tahun Baru 2027',
+      icon: Sparkles,
+      specialColor: 'newYear',
+    },
+    {
       id: 'archive',
       label: 'Arsip HUT RI',
       icon: Flag,
-      specialColor: true,
+      specialColor: 'red',
     },
   ];
 
@@ -90,15 +104,27 @@ export const TabNav: React.FC<TabNavProps> = ({ activeTab, onChangeTab, counts }
                 onClick={() => onChangeTab(tab.id)}
                 className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 focus:outline-none ${
                   isActive
-                    ? tab.specialColor
+                    ? tab.specialColor === 'red'
                       ? 'bg-red-600 text-white shadow-sm'
+                      : tab.specialColor === 'newYear'
+                      ? 'bg-slate-900 text-amber-300 shadow-sm ring-1 ring-amber-400/50'
                       : 'bg-emerald-700 text-white shadow-sm'
+                    : tab.specialColor === 'newYear'
+                    ? 'text-slate-800 hover:bg-amber-50/90 hover:text-slate-950'
                     : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 ${
-                    isActive ? 'text-white' : tab.specialColor ? 'text-red-500' : 'text-slate-500'
+                    isActive
+                      ? tab.specialColor === 'newYear'
+                        ? 'text-amber-300'
+                        : 'text-white'
+                      : tab.specialColor === 'red'
+                      ? 'text-red-500'
+                      : tab.specialColor === 'newYear'
+                      ? 'text-amber-500'
+                      : 'text-slate-500'
                   }`}
                 />
                 <span>{tab.label}</span>

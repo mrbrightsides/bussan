@@ -45,25 +45,33 @@ export function subscribeToAppState(
           const inventoryItems = Array.isArray(data.inventoryItems) ? data.inventoryItems : [];
           const marketplace = Array.isArray(data.marketplace) ? data.marketplace : [];
 
-          // Check if rtCash needs migration/syncing to the official RT 22 transaction records (Periode 4: 18 Okt - 16 Nov 2026)
+          // Check if rtCash needs migration/syncing to the official RT 22 transaction records (Periode 5: 17 Nov - 17 Des 2026)
           const needsRTCashSync =
             !data.rtCashVersion ||
-            data.rtCashVersion < 7 ||
+            data.rtCashVersion < 8 ||
             !Array.isArray(data.rtCash) ||
             data.rtCash.length === 0 ||
-            !data.rtCash.some((item: any) => item.id === 'cash-29');
+            !data.rtCash.some((item: any) => item.id === 'cash-36');
 
-          // Check if monthly fees need syncing to include September & October 2026 data
+          // Check if monthly fees need syncing to include November 2026 data
           const needsMonthlyFeesSync =
             !data.monthlyFeesVersion ||
-            data.monthlyFeesVersion < 4 ||
+            data.monthlyFeesVersion < 5 ||
             !Array.isArray(data.monthlyFees) ||
-            !data.monthlyFees.some((h: any) => h.payments?.oct);
+            !data.monthlyFees.some((h: any) => h.payments?.nov);
 
           const rtCash = needsRTCashSync ? initialAppData.rtCash || [] : data.rtCash;
           const monthlyFees = needsMonthlyFeesSync
             ? initialAppData.monthlyFees || []
             : data.monthlyFees;
+
+          const newYearRsvps = Array.isArray(data.newYearRsvps) ? data.newYearRsvps : [];
+          const newYearDonors = Array.isArray(data.newYearDonors) ? data.newYearDonors : [];
+          const newYearExpenses = Array.isArray(data.newYearExpenses) ? data.newYearExpenses : [];
+          const newYearSchedule =
+            Array.isArray(data.newYearSchedule) && data.newYearSchedule.length > 0
+              ? data.newYearSchedule
+              : initialAppData.newYearSchedule || [];
 
           const loadedState: AppState = {
             posts,
@@ -75,6 +83,10 @@ export function subscribeToAppState(
             marketplace,
             rtCash,
             monthlyFees,
+            newYearRsvps,
+            newYearDonors,
+            newYearExpenses,
+            newYearSchedule,
             competitions: data.competitions || [],
             participants: data.participants || [],
             donors: data.donors || [],
@@ -89,7 +101,8 @@ export function subscribeToAppState(
             !data.cleanPortalDataVersion ||
             !Array.isArray(data.mediaGallery) ||
             !Array.isArray(data.posts) ||
-            !Array.isArray(data.emergencyContacts)
+            !Array.isArray(data.emergencyContacts) ||
+            !Array.isArray(data.newYearSchedule)
           ) {
             saveAppStateToFirestore(loadedState).catch((err) => {
               console.warn('Syncing initial schema state to Firestore:', err);
@@ -118,8 +131,8 @@ export async function saveAppStateToFirestore(state: AppState) {
     const cleanState = cleanForFirestore(state);
     await setDoc(STATE_DOC_REF, {
       ...cleanState,
-      rtCashVersion: 7,
-      monthlyFeesVersion: 4,
+      rtCashVersion: 8,
+      monthlyFeesVersion: 5,
       cleanPortalDataVersion: 5,
       updatedAt: new Date().toISOString(),
     });

@@ -16,6 +16,10 @@ import {
   Expense,
   CompetitionStatus,
   TournamentBracket,
+  NewYearRsvp,
+  NewYearDonor,
+  NewYearExpense,
+  NewYearScheduleItem,
 } from './types';
 import { loadAppState, saveAppState, resetAppState } from './utils/storage';
 import {
@@ -39,6 +43,7 @@ import { EventsView } from './components/EventsView';
 import { EmergencyDirectoryView } from './components/EmergencyDirectoryView';
 import { MarketplaceView } from './components/MarketplaceView';
 import { RTCashView } from './components/RTCashView';
+import { NewYearView } from './components/NewYearView';
 import { AugustArchiveView } from './components/AugustArchiveView';
 
 // Modals for 17an
@@ -336,6 +341,71 @@ export default function App() {
     }));
   };
 
+  // ==================== TAHUN BARU 2027 HANDLERS ====================
+  const handleSaveNewYearRsvp = (rsvp: NewYearRsvp) => {
+    updateAndSaveState((prev) => {
+      const list = prev.newYearRsvps || [];
+      const exists = list.some((r) => r.id === rsvp.id);
+      const updated = exists ? list.map((r) => (r.id === rsvp.id ? rsvp : r)) : [rsvp, ...list];
+      return { ...prev, newYearRsvps: updated };
+    });
+  };
+
+  const handleDeleteNewYearRsvp = (id: string) => {
+    updateAndSaveState((prev) => ({
+      ...prev,
+      newYearRsvps: (prev.newYearRsvps || []).filter((r) => r.id !== id),
+    }));
+  };
+
+  const handleSaveNewYearDonor = (donor: NewYearDonor) => {
+    updateAndSaveState((prev) => {
+      const list = prev.newYearDonors || [];
+      const exists = list.some((d) => d.id === donor.id);
+      const updated = exists ? list.map((d) => (d.id === donor.id ? donor : d)) : [donor, ...list];
+      return { ...prev, newYearDonors: updated };
+    });
+  };
+
+  const handleDeleteNewYearDonor = (id: string) => {
+    updateAndSaveState((prev) => ({
+      ...prev,
+      newYearDonors: (prev.newYearDonors || []).filter((d) => d.id !== id),
+    }));
+  };
+
+  const handleSaveNewYearExpense = (expense: NewYearExpense) => {
+    updateAndSaveState((prev) => {
+      const list = prev.newYearExpenses || [];
+      const exists = list.some((e) => e.id === expense.id);
+      const updated = exists ? list.map((e) => (e.id === expense.id ? expense : e)) : [expense, ...list];
+      return { ...prev, newYearExpenses: updated };
+    });
+  };
+
+  const handleDeleteNewYearExpense = (id: string) => {
+    updateAndSaveState((prev) => ({
+      ...prev,
+      newYearExpenses: (prev.newYearExpenses || []).filter((e) => e.id !== id),
+    }));
+  };
+
+  const handleSaveNewYearSchedule = (item: NewYearScheduleItem) => {
+    updateAndSaveState((prev) => {
+      const list = prev.newYearSchedule || [];
+      const exists = list.some((s) => s.id === item.id);
+      const updated = exists ? list.map((s) => (s.id === item.id ? item : s)) : [...list, item];
+      return { ...prev, newYearSchedule: updated };
+    });
+  };
+
+  const handleDeleteNewYearSchedule = (id: string) => {
+    updateAndSaveState((prev) => ({
+      ...prev,
+      newYearSchedule: (prev.newYearSchedule || []).filter((s) => s.id !== id),
+    }));
+  };
+
   // ==================== 17AN HUT RI HANDLERS ====================
   const handleSaveCompetition = (comp: Competition) => {
     updateAndSaveState((prev) => {
@@ -564,6 +634,23 @@ export default function App() {
               onSaveCashItem={handleSaveRTCashItem}
               onDeleteCashItem={handleDeleteRTCashItem}
               onResetOfficialRTCash={handleResetRTCashToOfficial}
+            />
+          )}
+
+          {activeTab === 'newYear' && (
+            <NewYearView
+              rsvps={appState.newYearRsvps || []}
+              donors={appState.newYearDonors || []}
+              expenses={appState.newYearExpenses || []}
+              schedule={appState.newYearSchedule || initialAppData.newYearSchedule || []}
+              onSaveRsvp={handleSaveNewYearRsvp}
+              onDeleteRsvp={handleDeleteNewYearRsvp}
+              onSaveDonor={handleSaveNewYearDonor}
+              onDeleteDonor={handleDeleteNewYearDonor}
+              onSaveExpense={handleSaveNewYearExpense}
+              onDeleteExpense={handleDeleteNewYearExpense}
+              onSaveScheduleItem={handleSaveNewYearSchedule}
+              onDeleteScheduleItem={handleDeleteNewYearSchedule}
             />
           )}
 

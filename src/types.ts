@@ -356,6 +356,76 @@ export interface MonthlyFeeRecord {
   excludedMonths?: ('jan' | 'feb' | 'mar' | 'apr' | 'may' | 'jun' | 'jul' | 'aug' | 'sep' | 'oct' | 'nov' | 'dec')[];
 }
 
+// === ACARA TAHUN BARU 2027 (GUYUB TAHUN BARU GBV) ===
+export type NewYearRsvpStatus = 'Ikut Hadir' | 'Belum Pasti' | 'Liburan / Mudik';
+
+export type NewYearPotluckCategory =
+  | 'Makanan / BBQ'
+  | 'Minuman'
+  | 'Cemilan'
+  | 'Alat / Perlengkapan'
+  | 'Cukup Hadir';
+
+export interface NewYearRsvp {
+  id: string;
+  familyName: string;
+  blockHouse: string;
+  status: NewYearRsvpStatus;
+  adultsCount: number;
+  kidsCount: number;
+  potluckItem?: string;
+  potluckCategory?: NewYearPotluckCategory;
+  notes?: string;
+  updatedAt: string;
+}
+
+export type NewYearDonorType = 'Uang' | 'Barang / Konsumsi';
+
+export interface NewYearDonor {
+  id: string;
+  name: string;
+  blockHouse: string;
+  type: NewYearDonorType;
+  amount: number;
+  itemDescription?: string;
+  paymentMethod: 'Transfer Bank Mandiri' | 'Tunai (Antar ke D3)' | 'Barang Langsung';
+  date: string;
+  notes?: string;
+}
+
+export type NewYearExpenseCategory =
+  | 'Bahan Bakar-Bakar & Makanan'
+  | 'Bumbu & Minuman'
+  | 'Perlengkapan Makan & Arang'
+  | 'Penerangan & Dekorasi'
+  | 'Kebersihan & Kantong Sampah'
+  | 'Lain-lain';
+
+export type NewYearShoppingDay = '30 Desember 2026' | '31 Desember 2026' | 'Lainnya';
+
+export interface NewYearExpense {
+  id: string;
+  title: string;
+  category: NewYearExpenseCategory;
+  amount: number;
+  date: string;
+  shoppingDay: NewYearShoppingDay;
+  pic: string;
+  receiptNote?: string;
+}
+
+export type NewYearSchedulePhase = 'Persiapan & Belanja' | 'Malam Kumpul' | 'Pergantian Tahun';
+
+export interface NewYearScheduleItem {
+  id: string;
+  dateLabel: string;
+  time: string;
+  title: string;
+  description: string;
+  pic?: string;
+  phase: NewYearSchedulePhase;
+}
+
 export interface AppState {
   // Community Portal Modules
   posts?: CommunityPost[];
@@ -367,6 +437,12 @@ export interface AppState {
   marketplace?: MarketplaceItem[];
   rtCash?: RTCashItem[];
   monthlyFees?: MonthlyFeeRecord[];
+
+  // Tahun Baru 2027 (Guyub Tahun Baru GBV)
+  newYearRsvps?: NewYearRsvp[];
+  newYearDonors?: NewYearDonor[];
+  newYearExpenses?: NewYearExpense[];
+  newYearSchedule?: NewYearScheduleItem[];
 
   // 17 Agustus Event & Competition Archives
   competitions: Competition[];

@@ -50,10 +50,13 @@ import {
   PERIOD_4_START_BALANCE,
   PERIOD_4_START_DATE,
   PERIOD_4_END_DATE,
+  PERIOD_5_START_BALANCE,
+  PERIOD_5_START_DATE,
+  PERIOD_5_END_DATE,
 } from '../data/initialData';
 import { formatRupiah } from '../utils/mediaUtils';
 
-export type RTCashPeriod = 'period4' | 'period3' | 'period2' | 'period1' | 'all';
+export type RTCashPeriod = 'period5' | 'period4' | 'period3' | 'period2' | 'period1' | 'all';
 
 interface RTCashViewProps {
   rtCash: RTCashItem[];
@@ -71,7 +74,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
   onResetOfficialRTCash,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'narrative' | 'transactions' | 'matrix'>('narrative');
-  const [selectedPeriod, setSelectedPeriod] = useState<RTCashPeriod>('period4');
+  const [selectedPeriod, setSelectedPeriod] = useState<RTCashPeriod>('period5');
   const [typeFilter, setTypeFilter] = useState<'all' | 'Pemasukan' | 'Pengeluaran'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [blockFilter, setBlockFilter] = useState<string>('all');
@@ -115,7 +118,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
       isOpen: true,
       title: 'Sinkronisasi Data Kas Resmi',
       message:
-        'Apakah Anda ingin menyinkronkan dan memuat ulang data resmi Buku Kas & Matriks Iuran Warga s/d Periode 4 (18 Oktober - 16 November 2026, Saldo Kas Terkini: Rp 6.922.500) & Matriks Iuran Jan - Okt 2026?',
+        'Apakah Anda ingin menyinkronkan dan memuat ulang data resmi Buku Kas & Matriks Iuran Warga s/d Periode 5 (17 November - 17 Desember 2026, Saldo Kas Terkini: Rp 6.777.500) & Matriks Iuran Jan - Nov 2026?',
       confirmButtonText: 'Sinkronkan Sekarang',
       isBulkAction: false,
       onConfirm: () => {
@@ -124,8 +127,30 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
     });
   };
 
-  // Helper to distinguish Period 4 (18 Okt - 16 Nov 2026), Period 3 (15 Sep - 17 Okt 2026), Period 2 (15 Aug - 14 Sep 2026), and Period 1 (14 Jul - 14 Aug 2026)
+  // Helper to distinguish Period 5 (17 Nov - 17 Des 2026), Period 4 (18 Okt - 16 Nov 2026), Period 3 (15 Sep - 17 Okt 2026), Period 2 (15 Aug - 14 Sep 2026), and Period 1 (14 Jul - 14 Aug 2026)
+  const isPeriod5Item = (item: RTCashItem) => {
+    if (
+      item.id.startsWith('cash-30') ||
+      item.id.startsWith('cash-31') ||
+      item.id.startsWith('cash-32') ||
+      item.id.startsWith('cash-33') ||
+      item.id.startsWith('cash-34') ||
+      item.id.startsWith('cash-35') ||
+      item.id.startsWith('cash-36')
+    ) {
+      return true;
+    }
+    const dLower = item.date.toLowerCase();
+    if (dLower.includes('desember') || dLower.includes('dec')) return true;
+    if (dLower.includes('november') || dLower.includes('nov')) {
+      const match = item.date.match(/(\d+)/);
+      if (match && parseInt(match[1], 10) >= 17) return true;
+    }
+    return false;
+  };
+
   const isPeriod4Item = (item: RTCashItem) => {
+    if (isPeriod5Item(item)) return false;
     if (
       item.id.startsWith('cash-24') ||
       item.id.startsWith('cash-25') ||
@@ -137,7 +162,10 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
       return true;
     }
     const dLower = item.date.toLowerCase();
-    if (dLower.includes('november') || dLower.includes('nov')) return true;
+    if (dLower.includes('november') || dLower.includes('nov')) {
+      const match = item.date.match(/(\d+)/);
+      if (!match || parseInt(match[1], 10) < 17) return true;
+    }
     if (dLower.includes('oktober') || dLower.includes('oct')) {
       const match = item.date.match(/(\d+)/);
       if (match && parseInt(match[1], 10) >= 18) return true;
@@ -146,7 +174,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
   };
 
   const isPeriod3Item = (item: RTCashItem) => {
-    if (isPeriod4Item(item)) return false;
+    if (isPeriod5Item(item) || isPeriod4Item(item)) return false;
     if (
       item.id.startsWith('cash-17') ||
       item.id.startsWith('cash-18') ||
@@ -171,7 +199,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
   };
 
   const isPeriod2Item = (item: RTCashItem) => {
-    if (isPeriod4Item(item) || isPeriod3Item(item)) return false;
+    if (isPeriod5Item(item) || isPeriod4Item(item) || isPeriod3Item(item)) return false;
     if (
       item.id.startsWith('cash-9') ||
       item.id.startsWith('cash-10') ||
@@ -197,12 +225,13 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
   };
 
   const isPeriod1Item = (item: RTCashItem) => {
-    return !isPeriod4Item(item) && !isPeriod3Item(item) && !isPeriod2Item(item);
+    return !isPeriod5Item(item) && !isPeriod4Item(item) && !isPeriod3Item(item) && !isPeriod2Item(item);
   };
 
   // Cash items belonging to the selected period
   const periodItems = rtCash.filter((item) => {
     if (selectedPeriod === 'all') return true;
+    if (selectedPeriod === 'period5') return isPeriod5Item(item);
     if (selectedPeriod === 'period4') return isPeriod4Item(item);
     if (selectedPeriod === 'period3') return isPeriod3Item(item);
     if (selectedPeriod === 'period2') return isPeriod2Item(item);
@@ -210,7 +239,9 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
   });
 
   const periodInitialBalance =
-    selectedPeriod === 'period4'
+    selectedPeriod === 'period5'
+      ? PERIOD_5_START_BALANCE
+      : selectedPeriod === 'period4'
       ? PERIOD_4_START_BALANCE
       : selectedPeriod === 'period3'
       ? PERIOD_3_START_BALANCE
@@ -219,7 +250,9 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
       : INITIAL_RT_CASH_BALANCE;
 
   const periodInitialDate =
-    selectedPeriod === 'period4'
+    selectedPeriod === 'period5'
+      ? PERIOD_5_START_DATE
+      : selectedPeriod === 'period4'
       ? PERIOD_4_START_DATE
       : selectedPeriod === 'period3'
       ? PERIOD_3_START_DATE
@@ -228,7 +261,9 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
       : INITIAL_RT_CASH_DATE;
 
   const periodEndDate =
-    selectedPeriod === 'period4'
+    selectedPeriod === 'period5'
+      ? PERIOD_5_END_DATE
+      : selectedPeriod === 'period4'
       ? PERIOD_4_END_DATE
       : selectedPeriod === 'period3'
       ? PERIOD_3_END_DATE
@@ -236,10 +271,12 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
       ? PERIOD_2_END_DATE
       : selectedPeriod === 'period1'
       ? '14 Agustus 2026'
-      : PERIOD_4_END_DATE;
+      : PERIOD_5_END_DATE;
 
   const periodLabel =
-    selectedPeriod === 'period4'
+    selectedPeriod === 'period5'
+      ? '17 November 2026 – 17 Desember 2026'
+      : selectedPeriod === 'period4'
       ? '18 Oktober 2026 – 16 November 2026'
       : selectedPeriod === 'period3'
       ? '15 September 2026 – 17 Oktober 2026'
@@ -247,7 +284,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
       ? '15 Agustus 2026 – 14 September 2026'
       : selectedPeriod === 'period1'
       ? '14 Juli 2026 – 14 Agustus 2026'
-      : 'Akumulatif (14 Juli 2026 – 16 November 2026)';
+      : 'Akumulatif (14 Juli 2026 – 17 Desember 2026)';
 
   const totalIncome = periodItems
     .filter((c) => c.type === 'Pemasukan')
@@ -258,6 +295,44 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
     .reduce((sum, c) => sum + c.amount, 0);
 
   const finalBalance = periodInitialBalance + totalIncome - totalExpense;
+
+  // Specific breakdown for Period 5 (17 Nov - 17 Des 2026)
+  const period5Items = rtCash.filter(isPeriod5Item);
+  const expenseOperasionalPosPeriod5 = period5Items
+    .filter(
+      (c) =>
+        c.type === 'Pengeluaran' &&
+        (c.category.includes('Operasional') ||
+          c.category.includes('Wifi') ||
+          c.category.includes('Token') ||
+          c.title.toLowerCase().includes('token') ||
+          c.title.toLowerCase().includes('wifi'))
+    )
+    .reduce((sum, c) => sum + c.amount, 0); // Rp 595.000
+
+  const expenseGajiPeriod5 = period5Items
+    .filter(
+      (c) =>
+        c.type === 'Pengeluaran' &&
+        (c.category.includes('Gaji') || c.title.toLowerCase().includes('gaji'))
+    )
+    .reduce((sum, c) => sum + c.amount, 0); // Rp 2.000.000
+
+  const expenseLampuJalanPeriod5 = period5Items
+    .filter(
+      (c) =>
+        c.type === 'Pengeluaran' &&
+        (c.category.includes('Lampu') || c.id.startsWith('cash-32'))
+    )
+    .reduce((sum, c) => sum + c.amount, 0); // Rp 900.000
+
+  const expenseTamanPeriod5 = period5Items
+    .filter(
+      (c) =>
+        c.type === 'Pengeluaran' &&
+        (c.category.includes('Taman') || c.id === 'cash-34')
+    )
+    .reduce((sum, c) => sum + c.amount, 0); // Rp 150.000
 
   // Specific breakdown for Period 4 (18 Okt - 16 Nov 2026)
   const period4Items = rtCash.filter(isPeriod4Item);
@@ -357,10 +432,10 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
     .filter((c) => c.type === 'Pengeluaran' && (c.category.includes('Taman') || c.id.startsWith('cash-7')))
     .reduce((sum, c) => sum + c.amount, 0); // Rp 538.000
 
-  // Monthly Matrix Calculations (January to October 2026)
+  // Monthly Matrix Calculations (January to November 2026)
   const totalHouses = monthlyFees.length; // 43
-  const totalCollectedAll = monthlyFees.reduce((sum, h) => sum + h.totalPaid, 0); // Rp 33.800.000
-  const totalArrearsAll = monthlyFees.reduce((sum, h) => sum + h.arrears, 0); // Rp 8.400.000
+  const totalCollectedAll = monthlyFees.reduce((sum, h) => sum + h.totalPaid, 0); // Rp 37.700.000
+  const totalArrearsAll = monthlyFees.reduce((sum, h) => sum + h.arrears, 0); // Rp 8.500.000
   const fullyPaidCount = monthlyFees.filter((h) => h.arrears === 0).length;
   const arrearsCount = monthlyFees.filter((h) => h.arrears > 0).length;
 
@@ -375,6 +450,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
     aug: monthlyFees.reduce((sum, h) => sum + (h.payments.aug || 0), 0),
     sep: monthlyFees.reduce((sum, h) => sum + (h.payments.sep || 0), 0),
     oct: monthlyFees.reduce((sum, h) => sum + (h.payments.oct || 0), 0),
+    nov: monthlyFees.reduce((sum, h) => sum + (h.payments.nov || 0), 0),
   };
 
   const monthlyPaidHouseCounts = {
@@ -388,6 +464,7 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
     aug: monthlyFees.filter((h) => !!h.payments.aug).length,
     sep: monthlyFees.filter((h) => !!h.payments.sep).length,
     oct: monthlyFees.filter((h) => !!h.payments.oct).length,
+    nov: monthlyFees.filter((h) => !!h.payments.nov).length,
   };
 
   // Filtered Monthly Fees
@@ -423,7 +500,102 @@ export const RTCashView: React.FC<RTCashViewProps> = ({
 
   // Get structured narrative data based on active period
   const getNarrativeData = () => {
-    if (selectedPeriod === 'period4') {
+    if (selectedPeriod === 'period5') {
+      return {
+        titlePeriod: 'Periode: 17 November 2026 – 17 Desember 2026',
+        subtitle: 'RT 22 • Periode: 17 November 2026 – 17 Desember 2026',
+        initLabel: 'Saldo Awal (16 November 2026)',
+        initDate: '16 November 2026',
+        initAmount: PERIOD_5_START_BALANCE,
+        finalLabel: 'Saldo Akhir (17 Desember 2026)',
+        finalDate: '17 Desember 2026',
+        finalAmount: finalBalance,
+        datePlace: 'Palembang, 17 Desember 2026',
+        incomeDesc: `• 17 Desember: Rekap Iuran Masuk Warga Periode 17 November – 17 Desember 2026 sebesar ${formatRupiah(totalIncome)} (Cash: Rp 1.200.000 + Transfer Bank: Rp 2.300.000).`,
+        expenseHtml: `
+          <div class="pos-box">
+            <div class="pos-header">
+              <span>a. Operasional Pos Security & Fasilitas Umum</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseOperasionalPosPeriod5)}</span>
+            </div>
+            <ul>
+              <li><strong>30 November:</strong> Pembelian Token Pos & Lampu Jalan (Rp 200.000)</li>
+              <li><strong>02 Desember:</strong> Pembayaran Wifi Pos Security (Rp 195.000)</li>
+              <li><strong>13 Desember:</strong> Pembelian Token Pos & Lampu Jalan (Rp 200.000)</li>
+            </ul>
+          </div>
+
+          <div class="pos-box">
+            <div class="pos-header">
+              <span>b. Gaji Petugas Security</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseGajiPeriod5)}</span>
+            </div>
+            <ul>
+              <li><strong>05 Desember:</strong> Pembayaran Gaji Security Malam periode November 2026 (Rp 2.000.000)</li>
+            </ul>
+          </div>
+
+          <div class="pos-box">
+            <div class="pos-header">
+              <span>c. Perawatan Lampu Jalan & Neon Box</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseLampuJalanPeriod5)}</span>
+            </div>
+            <ul>
+              <li><strong>04 Desember:</strong> Beli Lampu 4 Buah (@Rp 125.000): Rp 500.000</li>
+              <li><strong>04 Desember:</strong> Fiting Lampu WD + Kap: Rp 25.000</li>
+              <li><strong>04 Desember:</strong> Isolasi, Kabel 2 M, Mur 2 Set: Rp 25.000</li>
+              <li><strong>04 Desember:</strong> Pembelian Neon Box (Ex Pempek Mammy): Rp 350.000</li>
+            </ul>
+          </div>
+
+          <div class="pos-box">
+            <div class="pos-header">
+              <span>d. Perawatan Taman / Rumput</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseTamanPeriod5)}</span>
+            </div>
+            <ul>
+              <li><strong>08 Desember:</strong> Perawatan Taman/Rumput (RoundUp): Rp 150.000</li>
+            </ul>
+          </div>
+        `,
+        textWa: `*Laporan Rekapitulasi Kas Green Bussan Village*
+*(Periode: 17 November 2026 – 17 Desember 2026)*
+
+*1. Ringkasan Kas*
+• Saldo Awal (16 November 2026): ${formatRupiah(PERIOD_5_START_BALANCE)}
+• Total Pemasukan (Duit Masuk): ${formatRupiah(totalIncome)}
+• Total Pengeluaran (Duit Keluar): ${formatRupiah(totalExpense)}
+• *Saldo Akhir (17 Desember 2026): ${formatRupiah(finalBalance)}*
+
+*2. Rincian Pemasukan (Duit Masuk)*
+• 17 Desember: Rekap Iuran Masuk Warga sebesar ${formatRupiah(totalIncome)} (Cash: Rp 1.200.000 + Transfer Bank: Rp 2.300.000).
+
+*3. Rincian Pengeluaran (Duit Keluar)*
+Total pengeluaran sebesar ${formatRupiah(totalExpense)} dialokasikan untuk operasional dan fasilitas lingkungan:
+
+*a. Operasional Pos Security & Fasilitas Umum (${formatRupiah(expenseOperasionalPosPeriod5)})*
+• 30 November: Pembelian Token Pos & Lampu Jalan (${formatRupiah(200000)})
+• 02 Desember: Pembayaran Wifi Pos Security (${formatRupiah(195000)})
+• 13 Desember: Pembelian Token Pos & Lampu Jalan (${formatRupiah(200000)})
+
+*b. Gaji Petugas (${formatRupiah(expenseGajiPeriod5)})*
+• 05 Desember: Pembayaran Gaji Security Malam periode November 2026 (${formatRupiah(2000000)})
+
+*c. Perawatan Lampu Jalan & Neon Box (${formatRupiah(expenseLampuJalanPeriod5)})*
+• 04 Desember: Beli Lampu 4 Buah (@Rp 125.000): ${formatRupiah(500000)}
+• 04 Desember: Fiting Lampu WD + Kap: ${formatRupiah(25000)}
+• 04 Desember: Isolasi, Kabel 2 M, Mur 2 Set: ${formatRupiah(25000)}
+• 04 Desember: Pembelian Neon Box (Ex Pempek Mammy): ${formatRupiah(350000)}
+
+*d. Perawatan Taman/Rumput (${formatRupiah(expenseTamanPeriod5)})*
+• 08 Desember: RoundUp perawatan taman/rumput (${formatRupiah(150000)})
+
+*Perhitungan Saldo Akhir:*
+${formatRupiah(PERIOD_5_START_BALANCE)} (Saldo Awal) + ${formatRupiah(totalIncome)} (Pemasukan) - ${formatRupiah(totalExpense)} (Pengeluaran) = *${formatRupiah(finalBalance)}*
+
+_Pengurus Green Bussan Village_`,
+      };
+    } else if (selectedPeriod === 'period4') {
       return {
         titlePeriod: 'Periode: 18 Oktober 2026 – 16 November 2026',
         subtitle: 'RT 22 • Periode: 18 Oktober 2026 – 16 November 2026',
@@ -783,37 +955,37 @@ _Pengurus Green Bussan Village_`,
       };
     } else {
       return {
-        titlePeriod: 'Akumulatif (14 Juli 2026 – 16 November 2026)',
-        subtitle: 'RT 22 • Rekap Kas Akumulatif (14 Juli – 16 November 2026)',
+        titlePeriod: 'Akumulatif (14 Juli 2026 – 17 Desember 2026)',
+        subtitle: 'RT 22 • Rekap Kas Akumulatif (14 Juli – 17 Desember 2026)',
         initLabel: 'Saldo Awal (14 Juli 2026)',
         initDate: '14 Juli 2026',
         initAmount: INITIAL_RT_CASH_BALANCE,
-        finalLabel: 'Saldo Kas Terkini (16 November 2026)',
-        finalDate: '16 November 2026',
+        finalLabel: 'Saldo Kas Terkini (17 Desember 2026)',
+        finalDate: '17 Desember 2026',
         finalAmount: finalBalance,
-        datePlace: 'Palembang, 16 November 2026',
-        incomeDesc: `• Total Penerimaan Iuran Warga Periode 1 (Rp 3.100.000), Periode 2 (Rp 3.000.000), Periode 3 (Rp 3.700.000), dan Periode 4 (Rp 2.800.000) sebesar ${formatRupiah(totalIncome)}.`,
+        datePlace: 'Palembang, 17 Desember 2026',
+        incomeDesc: `• Total Penerimaan Iuran Warga Periode 1 (Rp 3.100.000), Periode 2 (Rp 3.000.000), Periode 3 (Rp 3.700.000), Periode 4 (Rp 2.800.000), dan Periode 5 (Rp 3.500.000) sebesar ${formatRupiah(totalIncome)}.`,
         expenseHtml: `
           <div class="pos-box">
             <div class="pos-header">
-              <span>a. Total Operasional Pos Security & Fasilitas (4 Periode)</span>
-              <span style="color: #e11d48;">${formatRupiah(expenseOperasionalPosPeriod1 + expenseOperasionalPosPeriod2 + expenseOperasionalPosPeriod3 + expenseOperasionalPosPeriod4)}</span>
+              <span>a. Total Operasional Pos Security & Fasilitas (5 Periode)</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseOperasionalPosPeriod1 + expenseOperasionalPosPeriod2 + expenseOperasionalPosPeriod3 + expenseOperasionalPosPeriod4 + expenseOperasionalPosPeriod5)}</span>
             </div>
             <p style="font-size: 11px; margin: 0; color: #475569;">Token listrik, wifi bulanan, dan perawatan instalasi pos security.</p>
           </div>
           <div class="pos-box">
             <div class="pos-header">
-              <span>b. Total Gaji Petugas Security (4 Bulan: Juli, Agustus, September, Oktober)</span>
-              <span style="color: #e11d48;">${formatRupiah(expenseGajiPeriod1 + expenseGajiPeriod2 + expenseGajiPeriod3 + expenseGajiPeriod4)}</span>
+              <span>b. Total Gaji Petugas Security (5 Bulan: Jul, Agu, Sep, Okt, Nov)</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseGajiPeriod1 + expenseGajiPeriod2 + expenseGajiPeriod3 + expenseGajiPeriod4 + expenseGajiPeriod5)}</span>
             </div>
             <p style="font-size: 11px; margin: 0; color: #475569;">Honor security malam per bulan @ Rp 2.000.000.</p>
           </div>
           <div class="pos-box">
             <div class="pos-header">
               <span>c. Perawatan Taman & Penerangan Lampu Lingkungan</span>
-              <span style="color: #e11d48;">${formatRupiah(expenseTamanPeriod1 + expenseLampuTamanPeriod2 + expenseLampuJalanPeriod3)}</span>
+              <span style="color: #e11d48;">${formatRupiah(expenseTamanPeriod1 + expenseLampuTamanPeriod2 + expenseLampuJalanPeriod3 + expenseLampuJalanPeriod5 + expenseTamanPeriod5)}</span>
             </div>
-            <p style="font-size: 11px; margin: 0; color: #475569;">Pengecatan taman (Rp 538.000), instalasi 14 item lampu taman (Rp 2.344.500), dan perawatan lampu jalan C1 & C8 (Rp 890.000).</p>
+            <p style="font-size: 11px; margin: 0; color: #475569;">Pengecatan taman (Rp 538.000), instalasi 14 item lampu taman (Rp 2.344.500), lampu jalan C1 & C8 (Rp 890.000), lampu jalan & neon box (Rp 900.000), dan RoundUp taman (Rp 150.000).</p>
           </div>
           <div class="pos-box">
             <div class="pos-header">
@@ -824,13 +996,13 @@ _Pengurus Green Bussan Village_`,
           </div>
         `,
         textWa: `*Laporan Rekapitulasi Kas Akumulatif Green Bussan Village*
-*(Periode: 14 Juli 2026 – 16 November 2026)*
+*(Periode: 14 Juli 2026 – 17 Desember 2026)*
 
 *1. Ringkasan Kas*
 • Saldo Awal (14 Juli 2026): ${formatRupiah(INITIAL_RT_CASH_BALANCE)}
 • Total Pemasukan: ${formatRupiah(totalIncome)}
 • Total Pengeluaran: ${formatRupiah(totalExpense)}
-• *Saldo Kas Terkini (16 November 2026): ${formatRupiah(finalBalance)}*
+• *Saldo Kas Terkini (17 Desember 2026): ${formatRupiah(finalBalance)}*
 
 *Perhitungan:*
 ${formatRupiah(INITIAL_RT_CASH_BALANCE)} + ${formatRupiah(totalIncome)} - ${formatRupiah(totalExpense)} = *${formatRupiah(finalBalance)}*
@@ -1009,7 +1181,7 @@ _Pengurus Green Bussan Village_`,
       <body>
         <div class="header">
           <h1 class="title">IURAN BULANAN PERUMAHAN GREEN BUSSAN VILLAGE</h1>
-          <p class="subtitle">Rekap Matriks Pembayaran Warga Green Bussan Village Periode Januari – Oktober 2026</p>
+          <p class="subtitle">Rekap Matriks Pembayaran Warga Green Bussan Village Periode Januari – November 2026</p>
           <p class="subtitle">Dicetak pada: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </div>
 
@@ -1019,7 +1191,7 @@ _Pengurus Green Bussan Village_`,
             <div class="card-val" style="color: #0f766e;">43 Unit / KK</div>
           </div>
           <div class="summary-card">
-            <div class="card-lbl">Total Iuran Terkumpul (Jan - Okt)</div>
+            <div class="card-lbl">Total Iuran Terkumpul (Jan - Nov)</div>
             <div class="card-val" style="color: #059669;">${formatRupiah(totalCollectedAll)}</div>
           </div>
           <div class="summary-card">
@@ -1048,6 +1220,7 @@ _Pengurus Green Bussan Village_`,
               <th>Agu-26</th>
               <th>Sep-26</th>
               <th>Okt-26</th>
+              <th>Nov-26</th>
               <th style="width: 75px;">Rekap Iuran</th>
               <th style="width: 70px;">Tunggakan</th>
             </tr>
@@ -1076,6 +1249,7 @@ _Pengurus Green Bussan Village_`,
                 ${renderPrintCell('aug')}
                 ${renderPrintCell('sep')}
                 ${renderPrintCell('oct')}
+                ${renderPrintCell('nov')}
                 <td class="text-right paid">${formatRupiah(row.totalPaid)}</td>
                 <td class="text-right ${row.arrears > 0 ? 'arrears' : ''}">${row.arrears > 0 ? formatRupiah(row.arrears) : '-'}</td>
               </tr>
@@ -1095,6 +1269,7 @@ _Pengurus Green Bussan Village_`,
               <td>${formatRupiah(monthlyTotals.aug)}</td>
               <td>${formatRupiah(monthlyTotals.sep)}</td>
               <td>${formatRupiah(monthlyTotals.oct)}</td>
+              <td>${formatRupiah(monthlyTotals.nov)}</td>
               <td class="text-right paid">${formatRupiah(totalCollectedAll)}</td>
               <td class="text-right arrears">${formatRupiah(totalArrearsAll)}</td>
             </tr>
@@ -1207,7 +1382,7 @@ _Pengurus Green Bussan Village_`,
             <!-- Saldo Awal -->
             <tr style="background: #f8fafc; font-weight: bold;">
               <td>${periodInitialDate}</td>
-              <td>${selectedPeriod === 'period4' ? 'Saldo Kas Awal Periode 4 (Rekap Periode 15 September - 17 Oktober 2026)' : selectedPeriod === 'period3' ? 'Saldo Kas Awal Periode 3 (Rekap Periode 15 Agustus - 14 September 2026)' : selectedPeriod === 'period2' ? 'Saldo Kas Awal Periode 2 (Rekap Periode 14 Juli - 14 Agustus 2026)' : INITIAL_RT_CASH_TITLE}</td>
+              <td>${selectedPeriod === 'period5' ? 'Saldo Kas Awal Periode 5 (Rekap Periode 18 Oktober - 16 November 2026)' : selectedPeriod === 'period4' ? 'Saldo Kas Awal Periode 4 (Rekap Periode 15 September - 17 Oktober 2026)' : selectedPeriod === 'period3' ? 'Saldo Kas Awal Periode 3 (Rekap Periode 15 Agustus - 14 September 2026)' : selectedPeriod === 'period2' ? 'Saldo Kas Awal Periode 2 (Rekap Periode 14 Juli - 14 Agustus 2026)' : INITIAL_RT_CASH_TITLE}</td>
               <td class="text-right">-</td>
               <td class="text-right">-</td>
               <td class="text-right saldo">${formatRupiah(periodInitialBalance)}</td>
@@ -1294,13 +1469,23 @@ _Pengurus Green Bussan Village_`,
               Buku Kas & Iuran Warga
             </h1>
             <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              Laporan Rekapitulasi Kas RT 22 s/d Periode 4 (18 Oktober – 16 November 2026) dan pencatatan iuran bulanan 43 rumah (@Rp 100.000/bulan) perumahan Green Bussan Village.
+              Laporan Rekapitulasi Kas RT 22 s/d Periode 5 (17 November – 17 Desember 2026) dan pencatatan iuran bulanan 43 rumah (@Rp 100.000/bulan) perumahan Green Bussan Village.
             </p>
 
             {/* Period Selector in Banner */}
             <div className="pt-2 flex flex-wrap items-center gap-2">
               <span className="text-xs text-emerald-300/90 font-medium">Pilih Periode:</span>
               <div className="inline-flex flex-wrap bg-black/30 backdrop-blur-md p-1 rounded-xl border border-white/10 text-xs gap-1">
+                <button
+                  onClick={() => setSelectedPeriod('period5')}
+                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                    selectedPeriod === 'period5'
+                      ? 'bg-emerald-500 text-white shadow-sm'
+                      : 'text-emerald-200 hover:text-white'
+                  }`}
+                >
+                  Periode 5 (17 Nov – 17 Des 2026) ★ Terkini
+                </button>
                 <button
                   onClick={() => setSelectedPeriod('period4')}
                   className={`px-3 py-1 rounded-lg font-bold transition-all ${
@@ -1309,7 +1494,7 @@ _Pengurus Green Bussan Village_`,
                       : 'text-emerald-200 hover:text-white'
                   }`}
                 >
-                  Periode 4 (18 Okt – 16 Nov 2026) ★ Terkini
+                  Periode 4 (18 Okt – 16 Nov 2026)
                 </button>
                 <button
                   onClick={() => setSelectedPeriod('period3')}
@@ -1454,7 +1639,9 @@ _Pengurus Green Bussan Village_`,
             <div className="mt-2">
               <p className="text-xl sm:text-2xl font-black text-teal-200">{formatRupiah(totalIncome)}</p>
               <p className="text-[10px] text-teal-300/80 mt-0.5">
-                {selectedPeriod === 'period4'
+                {selectedPeriod === 'period5'
+                  ? 'Iuran Masuk 17-Des'
+                  : selectedPeriod === 'period4'
                   ? 'Iuran Masuk 18 Okt–16 Nov'
                   : selectedPeriod === 'period3'
                   ? 'Iuran Masuk 17-Okt'
@@ -1477,7 +1664,9 @@ _Pengurus Green Bussan Village_`,
             <div className="mt-2">
               <p className="text-xl sm:text-2xl font-black text-rose-300">{formatRupiah(totalExpense)}</p>
               <p className="text-[10px] text-rose-300/80 mt-0.5">
-                {selectedPeriod === 'period4'
+                {selectedPeriod === 'period5'
+                  ? 'Pos, Gaji, Lampu & Taman'
+                  : selectedPeriod === 'period4'
                   ? 'Pos Security & Gaji Okt'
                   : selectedPeriod === 'period3'
                   ? 'Pos, Gaji & Lampu C1-C8'
@@ -1535,7 +1724,7 @@ _Pengurus Green Bussan Village_`,
             }`}
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-            Matriks Iuran 43 Rumah (Jan - Okt)
+            Matriks Iuran 43 Rumah (Jan - Nov)
           </button>
         </div>
 
@@ -1636,7 +1825,9 @@ _Pengurus Green Bussan Village_`,
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-200 text-emerald-900">
-                      {selectedPeriod === 'period4'
+                      {selectedPeriod === 'period5'
+                        ? '17 Desember'
+                        : selectedPeriod === 'period4'
                         ? '18 Okt – 16 Nov'
                         : selectedPeriod === 'period3'
                         ? '17 Oktober'
@@ -1654,7 +1845,9 @@ _Pengurus Green Bussan Village_`,
                     {formatRupiah(totalIncome)}
                   </p>
                   <p className="text-xs text-slate-600">
-                    {selectedPeriod === 'period4'
+                    {selectedPeriod === 'period5'
+                      ? 'Penerimaan iuran warga per 17 Desember 2026: Cash sebesar Rp 1.200.000 + Transfer Bank sebesar Rp 2.300.000 (Total Rp 3.500.000).'
+                      : selectedPeriod === 'period4'
                       ? 'Penerimaan iuran warga periode 18 Oktober – 16 November 2026: Cash sebesar Rp 900.000 + Transfer Bank sebesar Rp 1.900.000 (Total Rp 2.800.000).'
                       : selectedPeriod === 'period3'
                       ? 'Penerimaan iuran warga per 17 Oktober 2026: Cash sebesar Rp 900.000 + Transfer Bank sebesar Rp 2.800.000 (Total Rp 3.700.000).'
@@ -1662,7 +1855,7 @@ _Pengurus Green Bussan Village_`,
                       ? 'Penerimaan iuran warga per 13 September 2026: Cash sebesar Rp 800.000 + Transfer Bank sebesar Rp 2.200.000.'
                       : selectedPeriod === 'period1'
                       ? 'Penerimaan total rekapitulasi iuran bulanan 31 KK perumahan Green Bussan Village periode Juli 2026.'
-                      : 'Penerimaan total akumulatif iuran warga Green Bussan Village Periode 1 s/d Periode 4 (Juli – November 2026).'}
+                      : 'Penerimaan total akumulatif iuran warga Green Bussan Village Periode 1 s/d Periode 5 (Juli – Desember 2026).'}
                   </p>
                 </div>
               </div>
@@ -1689,7 +1882,164 @@ _Pengurus Green Bussan Village_`,
               </p>
 
               {/* Dynamic Clusters of Expense based on selectedPeriod */}
-              {selectedPeriod === 'period4' ? (
+              {selectedPeriod === 'period5' ? (
+                <div className="space-y-4">
+                  {/* Cluster A: Operasional Pos Security & Fasilitas Umum */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200/80 pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                          <ShieldCheck className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-extrabold text-slate-900">
+                            a. Operasional Pos Security & Fasilitas Umum
+                          </h4>
+                          <p className="text-[11px] text-slate-500">Token listrik pos & lampu jalan, wifi pos security</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-black text-rose-700 bg-white px-3 py-1 rounded-xl border border-slate-200">
+                        {formatRupiah(expenseOperasionalPosPeriod5)}
+                      </span>
+                    </div>
+
+                    <ul className="space-y-2 text-xs sm:text-sm text-slate-700 divide-y divide-slate-100">
+                      <li className="pt-2 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <span><strong>30 November:</strong> Pembelian Token Pos & Lampu Jalan</span>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900">{formatRupiah(200000)}</span>
+                      </li>
+                      <li className="pt-2 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <span><strong>02 Desember:</strong> Pembayaran Wifi Pos Security</span>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900">{formatRupiah(195000)}</span>
+                      </li>
+                      <li className="pt-2 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <span><strong>13 Desember:</strong> Pembelian Token Pos & Lampu Jalan</span>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900">{formatRupiah(200000)}</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Cluster B: Gaji Petugas Security */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200/80 pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                          <UserCheck className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-extrabold text-slate-900">
+                            b. Gaji Petugas Security
+                          </h4>
+                          <p className="text-[11px] text-slate-500">Honor gaji petugas keamanan malam komplek</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-black text-rose-700 bg-white px-3 py-1 rounded-xl border border-slate-200">
+                        {formatRupiah(expenseGajiPeriod5)}
+                      </span>
+                    </div>
+
+                    <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                      <li className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <span><strong>05 Desember:</strong> Pembayaran Gaji Security Malam periode November 2026</span>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900">{formatRupiah(2000000)}</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Cluster C: Perawatan Lampu Jalan & Neon Box */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200/80 pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                          <Sparkles className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-extrabold text-slate-900">
+                            c. Perawatan Lampu Jalan & Neon Box
+                          </h4>
+                          <p className="text-[11px] text-slate-500">Penggantian lampu penerangan jalan, perlengkapan instalasi & pembelian neon box</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-black text-rose-700 bg-white px-3 py-1 rounded-xl border border-slate-200">
+                        {formatRupiah(expenseLampuJalanPeriod5)}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">04 Des: Beli Lampu 4 Buah (@ Rp 125.000)</p>
+                          <p className="text-[11px] text-slate-500">Pengadaan bohlam lampu jalan</p>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900 text-xs">{formatRupiah(500000)}</span>
+                      </div>
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">04 Des: Fiting Lampu WD + Kap</p>
+                          <p className="text-[11px] text-slate-500">Aksesoris pelindung lampu jalan</p>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900 text-xs">{formatRupiah(25000)}</span>
+                      </div>
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">04 Des: Isolasi, Kabel 2 M, Mur 2 Set</p>
+                          <p className="text-[11px] text-slate-500">Material pemasangan instalasi</p>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900 text-xs">{formatRupiah(25000)}</span>
+                      </div>
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">04 Des: Neon Box (Ex Pempek Mammy)</p>
+                          <p className="text-[11px] text-slate-500">Pembelian unit neon box bekas</p>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900 text-xs">{formatRupiah(350000)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Cluster D: Perawatan Taman/Rumput */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200/80 pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                          <Paintbrush className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-extrabold text-slate-900">
+                            d. Perawatan Taman / Rumput
+                          </h4>
+                          <p className="text-[11px] text-slate-500">Pengendalian rumput liar area taman komplek</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-black text-rose-700 bg-white px-3 py-1 rounded-xl border border-slate-200">
+                        {formatRupiah(expenseTamanPeriod5)}
+                      </span>
+                    </div>
+
+                    <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                      <li className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <span><strong>08 Desember:</strong> Perawatan Taman/Rumput (RoundUp)</span>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900">{formatRupiah(150000)}</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              ) : selectedPeriod === 'period4' ? (
                 <div className="space-y-4">
                   {/* Cluster A: Operasional Pos Security & Fasilitas Umum */}
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
@@ -2211,24 +2561,24 @@ _Pengurus Green Bussan Village_`,
                 <div className="space-y-3">
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-between items-center">
                     <div>
-                      <p className="font-bold text-slate-900 text-sm">a. Total Operasional Pos & Fasilitas (4 Periode)</p>
+                      <p className="font-bold text-slate-900 text-sm">a. Total Operasional Pos & Fasilitas (5 Periode)</p>
                       <p className="text-xs text-slate-500">Token listrik, wifi bulanan & perbaikan fasilitas</p>
                     </div>
-                    <span className="font-mono font-black text-rose-700">{formatRupiah(expenseOperasionalPosPeriod1 + expenseOperasionalPosPeriod2 + expenseOperasionalPosPeriod3 + expenseOperasionalPosPeriod4)}</span>
+                    <span className="font-mono font-black text-rose-700">{formatRupiah(expenseOperasionalPosPeriod1 + expenseOperasionalPosPeriod2 + expenseOperasionalPosPeriod3 + expenseOperasionalPosPeriod4 + expenseOperasionalPosPeriod5)}</span>
                   </div>
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-between items-center">
                     <div>
-                      <p className="font-bold text-slate-900 text-sm">b. Total Gaji Petugas Security (4 Bulan: Jul – Okt)</p>
+                      <p className="font-bold text-slate-900 text-sm">b. Total Gaji Petugas Security (5 Bulan: Jul – Nov)</p>
                       <p className="text-xs text-slate-500">Honor gaji petugas security malam @ Rp 2.000.000/bulan</p>
                     </div>
-                    <span className="font-mono font-black text-rose-700">{formatRupiah(expenseGajiPeriod1 + expenseGajiPeriod2 + expenseGajiPeriod3 + expenseGajiPeriod4)}</span>
+                    <span className="font-mono font-black text-rose-700">{formatRupiah(expenseGajiPeriod1 + expenseGajiPeriod2 + expenseGajiPeriod3 + expenseGajiPeriod4 + expenseGajiPeriod5)}</span>
                   </div>
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-between items-center">
                     <div>
                       <p className="font-bold text-slate-900 text-sm">c. Perawatan Taman & Penerangan Lampu Lingkungan</p>
-                      <p className="text-xs text-slate-500">Pengecatan taman (538k), instalasi lampu taman (2.344.500), & lampu jalan C1–C8 (890k)</p>
+                      <p className="text-xs text-slate-500">Pengecatan taman (538k), lampu taman (2.344.500), lampu jalan C1–C8 (890k), lampu jalan & neon box (900k), RoundUp (150k)</p>
                     </div>
-                    <span className="font-mono font-black text-rose-700">{formatRupiah(expenseTamanPeriod1 + expenseLampuTamanPeriod2 + expenseLampuJalanPeriod3)}</span>
+                    <span className="font-mono font-black text-rose-700">{formatRupiah(expenseTamanPeriod1 + expenseLampuTamanPeriod2 + expenseLampuJalanPeriod3 + expenseLampuJalanPeriod5 + expenseTamanPeriod5)}</span>
                   </div>
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-between items-center">
                     <div>
@@ -2279,14 +2629,14 @@ _Pengurus Green Bussan Village_`,
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-emerald-600" />
-                Ringkasan Penerimaan Iuran Per Bulan (Januari - Oktober 2026)
+                Ringkasan Penerimaan Iuran Per Bulan (Januari - November 2026)
               </h3>
               <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                 Total Masuk: {formatRupiah(totalCollectedAll)}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2 pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 pt-1">
               {[
                 { label: 'Jan-26', val: monthlyTotals.jan, count: monthlyPaidHouseCounts.jan },
                 { label: 'Feb-26', val: monthlyTotals.feb, count: monthlyPaidHouseCounts.feb },
@@ -2298,16 +2648,17 @@ _Pengurus Green Bussan Village_`,
                 { label: 'Agu-26', val: monthlyTotals.aug, count: monthlyPaidHouseCounts.aug },
                 { label: 'Sep-26', val: monthlyTotals.sep, count: monthlyPaidHouseCounts.sep },
                 { label: 'Okt-26', val: monthlyTotals.oct, count: monthlyPaidHouseCounts.oct },
+                { label: 'Nov-26', val: monthlyTotals.nov, count: monthlyPaidHouseCounts.nov },
               ].map((m) => (
                 <div
                   key={m.label}
                   className={`border rounded-xl p-2 text-center ${
-                    m.label === 'Okt-26'
+                    m.label === 'Nov-26'
                       ? 'bg-emerald-50/70 border-emerald-300'
                       : 'bg-slate-50 border-slate-200/80'
                   }`}
                 >
-                  <p className={`text-[11px] font-bold ${m.label === 'Okt-26' ? 'text-emerald-800' : 'text-slate-600'}`}>
+                  <p className={`text-[11px] font-bold ${m.label === 'Nov-26' ? 'text-emerald-800' : 'text-slate-600'}`}>
                     {m.label}
                   </p>
                   <p className="text-xs sm:text-sm font-black text-emerald-700 mt-0.5">{formatRupiah(m.val)}</p>
@@ -2411,7 +2762,8 @@ _Pengurus Green Bussan Village_`,
                     <th className="py-3 px-2 text-center">Jul-26</th>
                     <th className="py-3 px-2 text-center">Agu-26</th>
                     <th className="py-3 px-2 text-center">Sep-26</th>
-                    <th className="py-3 px-2 text-center bg-emerald-950 text-emerald-300">Okt-26</th>
+                    <th className="py-3 px-2 text-center">Okt-26</th>
+                    <th className="py-3 px-2 text-center bg-emerald-950 text-emerald-300">Nov-26</th>
                     <th className="py-3 px-3 text-right">Rekap Iuran</th>
                     <th className="py-3 px-3 text-right">Tunggakan</th>
                     <th className="py-3 px-4">Keterangan</th>
@@ -2429,7 +2781,8 @@ _Pengurus Green Bussan Village_`,
                     <td className="py-2.5 px-2 text-center font-mono">{formatRupiah(monthlyTotals.jul)}</td>
                     <td className="py-2.5 px-2 text-center font-mono">{formatRupiah(monthlyTotals.aug)}</td>
                     <td className="py-2.5 px-2 text-center font-mono">{formatRupiah(monthlyTotals.sep)}</td>
-                    <td className="py-2.5 px-2 text-center font-mono text-emerald-200">{formatRupiah(monthlyTotals.oct)}</td>
+                    <td className="py-2.5 px-2 text-center font-mono">{formatRupiah(monthlyTotals.oct)}</td>
+                    <td className="py-2.5 px-2 text-center font-mono text-emerald-200">{formatRupiah(monthlyTotals.nov)}</td>
                     <td className="py-2.5 px-3 text-right font-mono font-black text-white">
                       {formatRupiah(totalCollectedAll)}
                     </td>
@@ -2459,11 +2812,11 @@ _Pengurus Green Bussan Village_`,
                       </td>
 
                       {/* Month Badges */}
-                      {(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct'] as const).map((m) => {
+                      {(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov'] as const).map((m) => {
                         const paid = row.payments[m];
                         const isExcluded = row.excludedMonths?.includes(m);
                         return (
-                          <td key={m} className={`py-2.5 px-2 text-center ${m === 'oct' ? 'bg-emerald-50/40' : ''}`}>
+                          <td key={m} className={`py-2.5 px-2 text-center ${m === 'nov' ? 'bg-emerald-50/40' : ''}`}>
                             {paid ? (
                               <span className="inline-block bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]" title={`Rp ${paid.toLocaleString('id-ID')}`}>
                                 100k
@@ -2593,7 +2946,9 @@ _Pengurus Green Bussan Village_`,
                     </td>
                     <td className="py-3.5 px-4">
                       <p className="font-bold text-slate-900">
-                        {selectedPeriod === 'period4'
+                        {selectedPeriod === 'period5'
+                          ? 'Saldo Kas Awal Periode 5 (Sisa Kas Periode 18 Oktober - 16 November 2026)'
+                          : selectedPeriod === 'period4'
                           ? 'Saldo Kas Awal Periode 4 (Sisa Kas Periode 15 September - 17 Oktober 2026)'
                           : selectedPeriod === 'period3'
                           ? 'Saldo Kas Awal Periode 3 (Sisa Kas Periode 15 Agustus - 14 September 2026)'
